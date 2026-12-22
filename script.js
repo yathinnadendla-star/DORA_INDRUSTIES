@@ -1,4 +1,3 @@
-// Mobile navigation
 const menuToggle = document.getElementById("menuToggle");
 const nav = document.getElementById("nav");
 
@@ -7,53 +6,44 @@ menuToggle.addEventListener("click", () => {
   menuToggle.textContent = nav.classList.contains("open") ? "×" : "☰";
 });
 
-document.querySelectorAll(".nav a").forEach(link => {
+document.querySelectorAll("nav a").forEach(link => {
   link.addEventListener("click", () => {
     nav.classList.remove("open");
     menuToggle.textContent = "☰";
   });
 });
 
-// Scroll reveal animations
-const revealElements = document.querySelectorAll(".reveal");
+// Reveal animations
+const revealObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
 
-if ("IntersectionObserver" in window) {
-  const observer = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add("visible");
-        obs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(element => {
+  revealObserver.observe(element);
+});
 
-  revealElements.forEach(element => observer.observe(element));
-} else {
-  revealElements.forEach(element => element.classList.add("visible"));
-}
-
-// Gallery lightbox
+// Gallery image preview
 const lightbox = document.getElementById("lightbox");
 const lightboxImage = document.getElementById("lightboxImage");
-const lightboxClose = document.getElementById("lightboxClose");
 
-document.querySelectorAll(".gallery-item").forEach(item => {
+document.querySelectorAll(".gallery-item[data-image]").forEach(item => {
   item.addEventListener("click", () => {
-    lightboxImage.src = item.dataset.full;
+    lightboxImage.src = item.dataset.image;
     lightbox.classList.add("open");
-    lightbox.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
   });
 });
 
 function closeLightbox() {
   lightbox.classList.remove("open");
-  lightbox.setAttribute("aria-hidden", "true");
   lightboxImage.src = "";
-  document.body.style.overflow = "";
 }
 
-lightboxClose.addEventListener("click", closeLightbox);
+document.getElementById("closeLightbox").addEventListener("click", closeLightbox);
 
 lightbox.addEventListener("click", event => {
   if (event.target === lightbox) closeLightbox();
@@ -63,38 +53,28 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeLightbox();
 });
 
-// Enquiry form: opens an email draft
+// Enquiry form
 document.getElementById("contactForm").addEventListener("submit", event => {
   event.preventDefault();
 
-  const form = event.currentTarget;
-  const formData = new FormData(form);
-
-  const name = formData.get("name");
-  const email = formData.get("email");
-  const phone = formData.get("phone");
-  const subject = formData.get("subject") || "Website enquiry";
-  const message = formData.get("message");
-
+  const data = new FormData(event.currentTarget);
   const body = [
-    "New enquiry from the DORA website",
+    "New enquiry from DORA website",
     "",
-    "Name: " + name,
-    "Email: " + email,
-    "Phone: " + phone,
-    "Subject: " + subject,
+    "Name: " + data.get("name"),
+    "Email: " + data.get("email"),
+    "Phone: " + data.get("phone"),
+    "Subject: " + data.get("subject"),
     "",
     "Message:",
-    message
+    data.get("message")
   ].join("\n");
 
-  const mailto =
-    "mailto:ed@doraindustries.com" +
-    "?subject=" + encodeURIComponent("DORA Website: " + subject) +
+  const url = "mailto:ed@doraindustries.com?subject=" +
+    encodeURIComponent("DORA Website Enquiry") +
     "&body=" + encodeURIComponent(body);
 
-  window.location.href = mailto;
+  window.location.href = url;
 });
 
-// Current year
 document.getElementById("year").textContent = new Date().getFullYear();
